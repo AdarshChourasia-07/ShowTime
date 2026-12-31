@@ -1,0 +1,280 @@
+/* ShowTime theme for Keycloak login + registration pages */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --st-bg: #0d0d12;
+  --st-surface: #181822;
+  --st-surface-2: #20202d;
+  --st-border: rgba(255, 255, 255, 0.1);
+  --st-text: #f5f5f7;
+  --st-muted: #a0a0b2;
+  --st-accent: #ff4d5e;
+  --st-gold: #ffb547;
+}
+
+html,
+body,
+.login-pf body,
+.login-pf {
+  background: var(--st-bg) !important;
+}
+
+body,
+.login-pf body {
+  min-height: 100vh;
+  font-family: 'Poppins', 'Segoe UI', system-ui, sans-serif !important;
+  color: var(--st-text) !important;
+  background:
+    radial-gradient(800px 500px at 85% 0%, rgba(255, 77, 94, 0.22), transparent 60%),
+    radial-gradient(700px 500px at 0% 100%, rgba(255, 181, 71, 0.12), transparent 60%),
+    var(--st-bg) !important;
+  background-attachment: fixed !important;
+}
+
+/* ---------- brand header (realm displayNameHtml) ---------- */
+#kc-header,
+#kc-header-wrapper {
+  color: var(--st-text) !important;
+  padding: 48px 0 24px !important;
+  text-transform: none !important;
+  letter-spacing: -0.03em !important;
+  font-size: 30px !important;
+  font-weight: 800 !important;
+  white-space: normal !important;
+}
+
+.st-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.st-brand .st-logo {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #ff4d5e, #ff8a4c);
+  box-shadow: 0 8px 24px rgba(255, 77, 94, 0.45);
+  font-size: 22px;
+  transform: rotate(-8deg);
+}
+
+.st-brand b {
+  color: var(--st-accent);
+}
+
+.st-tagline {
+  display: block;
+  margin-top: 10px;
+  color: var(--st-muted);
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+/* ---------- card ---------- */
+.card-pf,
+.login-pf-page .card-pf,
+.pf-c-login__main {
+  max-width: 440px !important;
+  margin: 0 auto 48px !important;
+  padding: 32px 36px !important;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.04), transparent 40%), var(--st-surface) !important;
+  border: 1px solid var(--st-border) !important;
+  border-top: 1px solid var(--st-border) !important;
+  border-radius: 20px !important;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5) !important;
+  color: var(--st-text) !important;
+}
+
+#kc-page-title,
+.login-pf-header h1 {
+  color: var(--st-text) !important;
+  font-size: 24px !important;
+  font-weight: 700 !important;
+  text-align: left !important;
+  margin: 0 0 6px !important;
+}
+
+.login-pf-header {
+  margin-bottom: 20px !important;
+}
+
+/* ---------- form ---------- */
+label,
+.control-label,
+.pf-c-form__label,
+.pf-c-form__label-text {
+  color: var(--st-muted) !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+}
+
+.form-control,
+.pf-c-form-control,
+input[type='text'],
+input[type='email'],
+input[type='password'] {
+  height: 46px !important;
+  padding: 0 14px !important;
+  border: 1px solid var(--st-border) !important;
+  border-radius: 12px !important;
+  background: var(--st-surface-2) !important;
+  color: var(--st-text) !important;
+  font-family: inherit !important;
+  font-size: 15px !important;
+  box-shadow: none !important;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.form-control:focus,
+.pf-c-form-control:focus,
+input:focus {
+  border-color: var(--st-accent) !important;
+  box-shadow: 0 0 0 3px rgba(255, 77, 94, 0.2) !important;
+  outline: none !important;
+}
+
+.form-group {
+  margin-bottom: 18px !important;
+}
+
+/* password show/hide button next to the field */
+.pf-c-input-group .pf-c-button.pf-m-control,
+.input-group .pf-c-button {
+  border: 1px solid var(--st-border) !important;
+  border-left: none !important;
+  border-radius: 0 12px 12px 0 !important;
+  background: var(--st-surface-2) !important;
+  color: var(--st-muted) !important;
+}
+
+.pf-c-input-group .pf-c-form-control {
+  border-radius: 12px 0 0 12px !important;
+}
+
+/* ---------- buttons ---------- */
+#kc-login,
+#kc-form-buttons input,
+#kc-form-buttons button,
+.btn-primary,
+.pf-c-button.pf-m-primary {
+  width: 100% !important;
+  height: 48px !important;
+  border: none !important;
+  border-radius: 999px !important;
+  background: linear-gradient(135deg, #ff4d5e, #ff7a59) !important;
+  color: #fff !important;
+  font-family: inherit !important;
+  font-size: 15px !important;
+  font-weight: 600 !important;
+  box-shadow: 0 10px 26px rgba(255, 77, 94, 0.35) !important;
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+#kc-login:hover,
+#kc-form-buttons input:hover,
+.btn-primary:hover,
+.pf-c-button.pf-m-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 14px 32px rgba(255, 77, 94, 0.45) !important;
+}
+
+.btn-default,
+.pf-c-button.pf-m-secondary {
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid var(--st-border) !important;
+  color: var(--st-text) !important;
+}
+
+/* ---------- links & small print ---------- */
+a,
+.pf-c-button.pf-m-link {
+  color: var(--st-gold) !important;
+  font-weight: 500;
+}
+
+a:hover {
+  color: #ffd08a !important;
+  text-decoration: none !important;
+}
+
+/* "New user? Register": Keycloak nests 3-4 boxes here; only the outermost gets the divider */
+#kc-info,
+.login-pf-signup {
+  margin-top: 20px !important;
+  padding: 18px 0 0 !important;
+  border-top: 1px solid var(--st-border) !important;
+  background: transparent !important;
+  color: var(--st-muted) !important;
+  text-align: center !important;
+  font-size: 14px !important;
+}
+
+#kc-info-wrapper,
+#kc-registration-container,
+#kc-registration {
+  margin: 0 !important;
+  padding: 0 !important;
+  border: none !important;
+  background: transparent !important;
+  color: var(--st-muted) !important;
+  font-size: 14px !important;
+}
+
+a {
+  text-decoration: none !important;
+}
+
+#kc-form-options .checkbox label,
+.pf-c-check__label {
+  color: var(--st-muted) !important;
+}
+
+input[type='checkbox'] {
+  accent-color: var(--st-accent);
+}
+
+/* ---------- alerts ---------- */
+.alert,
+.pf-c-alert {
+  border-radius: 12px !important;
+  border: 1px solid rgba(255, 107, 107, 0.35) !important;
+  background: rgba(255, 107, 107, 0.12) !important;
+  color: #ffd0d0 !important;
+}
+
+.alert-success,
+.pf-c-alert.pf-m-success {
+  border-color: rgba(47, 214, 123, 0.35) !important;
+  background: rgba(47, 214, 123, 0.12) !important;
+  color: #c9f5dc !important;
+}
+
+.kc-feedback-text,
+.pf-c-alert__title {
+  color: inherit !important;
+}
+
+.required,
+span.required {
+  color: var(--st-accent) !important;
+}
+
+/* language picker and "back to app" link */
+#kc-locale,
+#kc-locale-dropdown {
+  color: var(--st-muted) !important;
+}
+
+@media (max-width: 520px) {
+  .card-pf,
+  .login-pf-page .card-pf {
+    margin: 0 12px 24px !important;
+    padding: 24px 20px !important;
+  }
+}
