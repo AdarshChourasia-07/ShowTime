@@ -1,0 +1,107 @@
+<div class="st-container page">
+  <a routerLink="/" class="back"><span class="material-icons">arrow_back</span> All shows</a>
+
+  @if (show.isLoading()) {
+    <div class="st-skeleton head-skeleton"></div>
+  }
+  @if (show.error()) {
+    <div class="st-alert"><span class="material-icons">error_outline</span> Could not load this show.</div>
+  }
+
+  @if (showValue(); as s) {
+    <header class="show-head st-card">
+      <app-poster class="mini-poster" size="sm" [id]="s.content.id" [title]="s.content.title" [type]="s.content.type"
+                  [posterUrl]="s.content.posterUrl" />
+      <div class="head-info">
+        <h1>{{ s.content.title }}</h1>
+        <div class="meta">
+          @if (s.content.certificate) { <span class="st-chip">{{ s.content.certificate }}</span> }
+          <span class="st-chip">{{ s.content.language }}</span>
+          <span class="st-chip">{{ s.content.durationMinutes }} min</span>
+        </div>
+        <div class="where">
+          <span><span class="material-icons">theaters</span>{{ s.venue.name }} · {{ s.screenName }}</span>
+          <span><span class="material-icons">event</span>{{ s.startsAt | date: 'EEE, d MMM · h:mm a' }}</span>
+        </div>
+      </div>
+      <div class="legend">
+        <span><i class="dot free"></i>Available</span>
+        <span><i class="dot chosen"></i>Selected</span>
+        <span><i class="dot taken"></i>Taken</span>
+      </div>
+    </header>
+
+    <section class="hall st-card" aria-label="Seat map">
+      @for (section of sections(); track section.category) {
+        <div class="section">
+          <div class="section-label">
+            <span>{{ section.name }}</span>
+            <strong>₹{{ section.price | number: '1.0-0' }}</strong>
+          </div>
+          @for (row of section.rows; track row.label) {
+            <div class="row">
+              <span class="row-label">{{ row.label }}</span>
+              <div class="seats">
+                @for (seat of row.seats; track seat.id) {
+                  <button
+                    type="button"
+                    class="seat {{ seat.category | lowercase }}"
+                    [class.selected]="selected().has(seat.id)"
+                    [class.taken]="unavailable(seat)"
+                    [disabled]="unavailable(seat)"
+                    [attr.aria-pressed]="selected().has(seat.id)"
+                    [attr.aria-label]="'Seat ' + seat.label + (unavailable(seat) ? ' (taken)' : '')"
+                    [title]="seat.label + ' · ' + section.name + ' ₹' + section.price"
+                    (click)="toggle(seat)">
+                    {{ seat.number }}
+                  </button>
+                }
+              </div>
+              <span class="row-label">{{ row.label }}</span>
+            </div>
+          }
+        </div>
+      }
+
+      <div class="screen">
+        <div class="screen-curve"></div>
+        <span>All eyes this way please</span>
+      </div>
+    </section>
+
+    @if (message()) {
+      <div class="st-alert" role="alert"><span class="material-icons">info</span>{{ message() }}</div>
+    }
+  }
+</div>
+
+@if (showValue()) {
+  <footer class="booking-bar">
+    <div class="st-container bar-inner">
+      @if (selectedSeats().length > 0) {
+        <div class="picked">
+          <span class="count">{{ selectedSeats().length }} {{ selectedSeats().length === 1 ? 'seat' : 'seats' }}</span>
+          <span class="labels">{{ seatLabels() }}</span>
+        </div>
+        <div class="total">
+          <span>Total</span>
+          <strong>₹{{ total() | number: '1.0-0' }}</strong>
+        </div>
+      } @else {
+        <div class="picked">
+          <span class="count">Pick your seats</span>
+          <span class="labels">Up to {{ maxSeats }} per booking</span>
+        </div>
+      }
+      <button class="st-btn primary cta" [disabled]="selectedSeats().length === 0 || busy()" (click)="proceed()">
+        @if (busy()) {
+          Holding seats…
+        } @else if (auth.authenticated()) {
+          Proceed to pay <span class="material-icons">arrow_forward</span>
+        } @else {
+          <span class="material-icons">login</span> Log in to book
+        }
+      </button>
+    </div>
+  </footer>
+}

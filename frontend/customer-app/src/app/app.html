@@ -1,0 +1,64 @@
+<header class="header">
+  <div class="st-container bar">
+    <a routerLink="/" class="brand" aria-label="ShowTime home">
+      <span class="logo"><span class="material-icons">confirmation_number</span></span>
+      <span class="wordmark">Show<span>Time</span></span>
+    </a>
+
+    <button class="city" [matMenuTriggerFor]="cityMenu" aria-label="Choose city">
+      <span class="material-icons">location_on</span>
+      <span>{{ cityName() }}</span>
+      <span class="material-icons caret">expand_more</span>
+    </button>
+    <mat-menu #cityMenu="matMenu">
+      @for (c of cityList(); track c.code) {
+        <button mat-menu-item (click)="cityService.city.set(c.code)">
+          <span [class.active-city]="c.code === cityService.city()">{{ c.name }}</span>
+        </button>
+      }
+    </mat-menu>
+
+    <nav class="nav">
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Movies &amp; events</a>
+      @if (auth.authenticated()) {
+        <a routerLink="/bookings" routerLinkActive="active">My bookings</a>
+      }
+      @if (auth.isStaff()) {
+        <a routerLink="/partner" routerLinkActive="active" class="hub-link">
+          <span class="material-icons">storefront</span> Partner hub
+        </a>
+      }
+    </nav>
+
+    <div class="auth">
+      @if (auth.authenticated()) {
+        <button class="avatar" [matMenuTriggerFor]="userMenu" aria-label="Account menu">{{ initial() }}</button>
+        <mat-menu #userMenu="matMenu" xPosition="before">
+          <div class="menu-head">
+            <strong>{{ auth.username() }}</strong>
+            <span>Signed in</span>
+          </div>
+          <a mat-menu-item routerLink="/bookings"><span class="material-icons menu-icon">local_activity</span>My bookings</a>
+          @if (auth.isStaff()) {
+            <a mat-menu-item routerLink="/partner"><span class="material-icons menu-icon">storefront</span>Partner hub</a>
+          }
+          <button mat-menu-item (click)="auth.logout()"><span class="material-icons menu-icon">logout</span>Log out</button>
+        </mat-menu>
+      } @else {
+        <button class="st-btn text" (click)="auth.register()">Sign up</button>
+        <button class="st-btn primary small" (click)="auth.login()">Log in</button>
+      }
+    </div>
+  </div>
+</header>
+
+<main class="main">
+  <router-outlet />
+</main>
+
+<footer class="footer">
+  <div class="st-container footer-inner">
+    <span class="wordmark small">Show<span>Time</span></span>
+    <span>Demo project · payments are simulated with MockPay · © {{ year }}</span>
+  </div>
+</footer>

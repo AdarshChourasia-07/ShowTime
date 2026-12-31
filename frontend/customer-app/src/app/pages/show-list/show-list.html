@@ -1,0 +1,104 @@
+@if (featured(); as f) {
+  <section class="hero">
+    <div class="hero-bg" [style.--hue]="(f.id * 47) % 360"></div>
+    <div class="st-container hero-inner">
+      <div class="hero-copy">
+        <span class="eyebrow"><span class="material-icons">local_fire_department</span> Now showing in {{ cityName() }}</span>
+        <h1>{{ f.title }}</h1>
+        <div class="meta">
+          @if (f.certificate) { <span class="st-chip">{{ f.certificate }}</span> }
+          <span class="st-chip">{{ f.language }}</span>
+          @if (f.genre) { <span class="st-chip">{{ f.genre }}</span> }
+          <span class="st-chip"><span class="material-icons tiny">schedule</span>{{ duration(f.durationMinutes) }}</span>
+        </div>
+        @if (f.description) {
+          <p class="desc">{{ f.description }}</p>
+        }
+        <div class="hero-actions">
+          <button class="st-btn primary" (click)="scrollTo(f.id)">
+            <span class="material-icons">confirmation_number</span> Book tickets
+          </button>
+          <span class="hint">Seats are held for 10 minutes while you pay</span>
+        </div>
+      </div>
+      <app-poster class="hero-poster" [id]="f.id" [title]="f.title" [type]="f.type" [posterUrl]="f.posterUrl" />
+    </div>
+  </section>
+}
+
+<div class="st-container">
+  <section class="dates" aria-label="Choose a date">
+    @for (d of days; track d.iso) {
+      <button class="day" [class.active]="date() === d.iso" (click)="date.set(d.iso)">
+        <span class="dow">{{ d.label ?? (d.date | date: 'EEE') }}</span>
+        <span class="num">{{ d.date | date: 'd' }}</span>
+        <span class="mon">{{ d.date | date: 'MMM' }}</span>
+      </button>
+    }
+  </section>
+
+  <div class="st-section-title">
+    <h2>Shows in {{ cityName() }}</h2>
+    <span>{{ date() === days[0].iso ? 'Today' : (date() | date: 'EEEE, d MMMM') }}</span>
+  </div>
+
+  @if (shows.isLoading()) {
+    @for (i of [1, 2]; track i) {
+      <div class="st-skeleton skeleton-block"></div>
+    }
+  } @else if (shows.error()) {
+    <div class="st-alert">
+      <span class="material-icons">cloud_off</span>
+      Couldn't load shows. Check that the gateway (8080) and catalog service (8081) are running.
+    </div>
+  } @else if (groups().length === 0) {
+    <div class="st-card st-empty">
+      <span class="material-icons">event_busy</span>
+      <h3>No shows on this day</h3>
+      <p>Try another date or pick a different city from the top bar.</p>
+    </div>
+  }
+
+  @for (g of groups(); track g.contentId) {
+    <article class="st-card movie" [id]="'content-' + g.contentId">
+      <app-poster class="movie-poster" [id]="g.contentId" [title]="g.title" [type]="g.content?.type ?? 'MOVIE'"
+                  [posterUrl]="g.content?.posterUrl ?? null" />
+      <div class="movie-body">
+        <header class="movie-head">
+          <div>
+            <h3>{{ g.title }}</h3>
+            <div class="meta">
+              @if (g.content?.certificate) { <span class="st-chip">{{ g.content?.certificate }}</span> }
+              <span class="st-chip">{{ g.language }}</span>
+              @if (g.content?.genre) { <span class="st-chip">{{ g.content?.genre }}</span> }
+              @if (g.content?.durationMinutes) {
+                <span class="st-chip">{{ duration(g.content?.durationMinutes) }}</span>
+              }
+            </div>
+          </div>
+          <span class="from">from <strong>₹{{ g.priceFrom | number: '1.0-0' }}</strong></span>
+        </header>
+
+        @for (v of g.venues; track v.venueName) {
+          <div class="venue">
+            <div class="venue-name">
+              <span class="material-icons">theaters</span>
+              <div>
+                <strong>{{ v.venueName }}</strong>
+                <span>{{ v.screenName }}</span>
+              </div>
+            </div>
+            <div class="times">
+              @for (s of v.shows; track s.id) {
+                <a class="time" [routerLink]="['/shows', s.id]">
+                  <span class="clock">{{ s.startsAt | date: 'h:mm a' }}</span>
+                  <span class="price">₹{{ s.priceFrom | number: '1.0-0' }}+</span>
+                </a>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    </article>
+  }
+</div>

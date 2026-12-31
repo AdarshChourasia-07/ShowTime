@@ -1,0 +1,114 @@
+<div class="st-container page">
+  @if (booking(); as b) {
+    @switch (b.status) {
+      @case ('CONFIRMED') {
+        <section class="done">
+          <div class="done-head">
+            <span class="ok-icon"><span class="material-icons">check</span></span>
+            <h1>You're all set!</h1>
+            <p>Booking confirmed. We've emailed your tickets too.</p>
+          </div>
+          <app-ticket [booking]="b" />
+          <div class="done-actions">
+            <a class="st-btn primary" routerLink="/bookings"><span class="material-icons">local_activity</span> My bookings</a>
+            <a class="st-btn ghost" routerLink="/">Book another show</a>
+          </div>
+        </section>
+      }
+      @default {
+        <h1 class="title">Checkout</h1>
+        <div class="grid">
+          <!-- order summary -->
+          <section class="st-card summary">
+            <div class="summary-head">
+              <app-poster class="mini" size="sm" [id]="b.showId" [title]="b.showTitle" />
+              <div>
+                <h2>{{ b.showTitle }}</h2>
+                <p>{{ b.venueName }} · {{ b.screenName }}</p>
+                <p class="when"><span class="material-icons">event</span>{{ b.startsAt | date: 'EEE, d MMM · h:mm a' }}</p>
+              </div>
+            </div>
+            <div class="seat-chips">
+              @for (seat of b.seats; track seat.seatId) {
+                <span class="seat-chip">{{ seat.label }}</span>
+              }
+            </div>
+            <ul class="lines">
+              @for (seat of b.seats; track seat.seatId) {
+                <li><span>{{ seat.label }} · {{ seat.category | titlecase }}</span><span>₹{{ seat.price | number: '1.0-0' }}</span></li>
+              }
+              <li class="fee"><span>Convenience fee</span><span>₹0</span></li>
+            </ul>
+            <div class="total"><span>Total</span><strong>₹{{ b.total | number: '1.0-0' }}</strong></div>
+          </section>
+
+          <!-- payment -->
+          <section class="st-card pay">
+            @switch (b.status) {
+              @case ('PENDING_PAYMENT') {
+                @if (secondsLeft() > 0) {
+                  <div class="timer">
+                    <div class="timer-row">
+                      <span><span class="material-icons">timer</span> Seats held for you</span>
+                      <strong [class.urgent]="secondsLeft() < 120">{{ countdown() }}</strong>
+                    </div>
+                    <div class="bar"><div [style.width.%]="windowLeft()" [class.urgent]="secondsLeft() < 120"></div></div>
+                  </div>
+
+                  <div class="card-visual">
+                    <div class="card-top"><strong>MockPay</strong><span>TEST MODE</span></div>
+                    <div class="card-number">4242 4242 4242 4242</div>
+                    <div class="card-bottom"><span>ShowTime Demo</span><span>12/30</span></div>
+                  </div>
+
+                  <button class="st-btn primary block big" [disabled]="paying()" (click)="pay('SUCCESS')">
+                    <span class="material-icons">lock</span>
+                    {{ paying() ? 'Processing…' : 'Pay ₹' + (b.total | number: '1.0-0') }}
+                  </button>
+                  <button class="st-btn ghost block" [disabled]="paying()" (click)="pay('FAILURE')">Simulate a failed payment</button>
+                  <p class="secure"><span class="material-icons">verified_user</span> No real money: MockPay simulates a payment gateway.</p>
+                } @else {
+                  <div class="state">
+                    <span class="material-icons bad">hourglass_disabled</span>
+                    <h3>Time's up</h3>
+                    <p>Your seats were released so others could book them.</p>
+                    <a class="st-btn primary" [routerLink]="['/shows', b.showId]">Pick seats again</a>
+                  </div>
+                }
+              }
+              @case ('FAILED') {
+                <div class="state">
+                  <span class="material-icons bad">credit_card_off</span>
+                  <h3>Payment failed</h3>
+                  <p>
+                    No booking was made and your seats were released.
+                    @if (b.refundStatus !== 'NONE') { Any amount charged is being refunded. }
+                  </p>
+                  <a class="st-btn primary" [routerLink]="['/shows', b.showId]">Try again</a>
+                </div>
+              }
+              @default {
+                <div class="state">
+                  <span class="material-icons">info</span>
+                  <h3>This booking is {{ b.status | lowercase }}</h3>
+                  <a class="st-btn ghost" routerLink="/bookings">My bookings</a>
+                </div>
+              }
+            }
+
+            @if (waiting()) {
+              <div class="waiting"><span class="spinner"></span> Confirming your booking…</div>
+            }
+            @if (error()) {
+              <div class="st-alert" role="alert"><span class="material-icons">error_outline</span>{{ error() }}</div>
+            }
+          </section>
+        </div>
+      }
+    }
+  } @else if (error()) {
+    <div class="st-alert"><span class="material-icons">error_outline</span>{{ error() }}</div>
+  } @else {
+    <div class="st-skeleton loading"></div>
+  }
+</div>

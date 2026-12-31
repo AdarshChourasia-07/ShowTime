@@ -1,0 +1,77 @@
+<div class="st-container page">
+  <header class="head">
+    <div>
+      <h1>My bookings</h1>
+      <p>Your tickets, past shows and refunds</p>
+    </div>
+    <div class="tabs" role="tablist">
+      <button role="tab" [class.active]="tab() === 'upcoming'" (click)="tab.set('upcoming')">
+        Upcoming <span>{{ upcomingList().length }}</span>
+      </button>
+      <button role="tab" [class.active]="tab() === 'past'" (click)="tab.set('past')">
+        Past &amp; cancelled <span>{{ pastList().length }}</span>
+      </button>
+    </div>
+  </header>
+
+  @if (error()) {
+    <div class="st-alert" role="alert"><span class="material-icons">error_outline</span>{{ error() }}</div>
+  }
+
+  @if (bookings() === null && !error()) {
+    @for (i of [1, 2]; track i) {
+      <div class="st-skeleton skeleton"></div>
+    }
+  } @else if (visible().length === 0 && !error()) {
+    <div class="st-card st-empty">
+      <span class="material-icons">{{ tab() === 'upcoming' ? 'local_activity' : 'history' }}</span>
+      <h3>{{ tab() === 'upcoming' ? 'No upcoming shows' : 'Nothing here yet' }}</h3>
+      <p>{{ tab() === 'upcoming' ? 'Find something to watch and grab the best seats.' : 'Past and cancelled bookings will show up here.' }}</p>
+      @if (tab() === 'upcoming') {
+        <a class="st-btn primary" routerLink="/">Browse shows</a>
+      }
+    </div>
+  }
+
+  @for (b of visible(); track b.id) {
+    <article class="stub" [class.dim]="b.status !== 'CONFIRMED' && b.status !== 'PENDING_PAYMENT'">
+      <div class="main">
+        <app-poster class="poster" size="sm" [id]="b.showId" [title]="b.showTitle" />
+        <div class="info">
+          <div class="title-row">
+            <h2>{{ b.showTitle }}</h2>
+            <span class="st-badge {{ status[b.status].css }}">{{ status[b.status].text }}</span>
+          </div>
+          <p class="venue">{{ b.venueName }} · {{ b.screenName }}</p>
+          <div class="facts">
+            <div><span>Date</span><strong>{{ b.startsAt | date: 'EEE, d MMM' }}</strong></div>
+            <div><span>Time</span><strong>{{ b.startsAt | date: 'h:mm a' }}</strong></div>
+            <div><span>Seats</span><strong>{{ labels(b) }}</strong></div>
+            <div><span>Amount</span><strong>₹{{ b.total | number: '1.0-0' }}</strong></div>
+          </div>
+          @if (b.refundStatus === 'REQUESTED') {
+            <p class="refund"><span class="material-icons">autorenew</span> Refund of ₹{{ b.total | number: '1.0-0' }} in progress</p>
+          } @else if (b.refundStatus === 'REFUNDED') {
+            <p class="refund done"><span class="material-icons">check_circle</span> ₹{{ b.total | number: '1.0-0' }} refunded</p>
+          }
+          <div class="actions">
+            @if (b.status === 'PENDING_PAYMENT' && upcoming(b)) {
+              <a class="st-btn primary" [routerLink]="['/checkout', b.id]">Complete payment</a>
+            }
+            @if (b.status === 'CONFIRMED' && upcoming(b)) {
+              <button class="st-btn ghost" [disabled]="cancelling() === b.id" (click)="cancel(b)">
+                {{ cancelling() === b.id ? 'Cancelling…' : 'Cancel booking' }}
+              </button>
+            }
+          </div>
+        </div>
+      </div>
+      @if (b.status === 'CONFIRMED' && b.ticketCode) {
+        <div class="qr-side">
+          <div class="qr"><app-ticket-qr [code]="b.ticketCode" [size]="120" /></div>
+          <span>#{{ b.id.slice(0, 8).toUpperCase() }}</span>
+        </div>
+      }
+    </article>
+  }
+</div>
