@@ -1,0 +1,45 @@
+server:
+  port: 8084
+
+spring:
+  application:
+    name: payment-service
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:5432/showtime?currentSchema=payment
+    username: ${DB_USER:showtime}
+    password: ${DB_PASSWORD:showtime}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        default_schema: payment
+        jdbc:
+          time_zone: UTC
+  flyway:
+    schemas: payment
+    default-schema: payment
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP:localhost:9092}
+    consumer:
+      group-id: payment-service
+      auto-offset-reset: earliest
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${KEYCLOAK_ISSUER:http://localhost:8180/realms/showtime}
+          jwk-set-uri: ${KEYCLOAK_JWKS:http://localhost:8180/realms/showtime/protocol/openid-connect/certs}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+springdoc:
+  swagger-ui:
+    path: /api/payments/swagger-ui.html
+  api-docs:
+    path: /api/payments/v3/api-docs

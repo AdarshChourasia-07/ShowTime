@@ -1,0 +1,55 @@
+server:
+  port: 8083
+
+spring:
+  application:
+    name: booking-service
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:5432/showtime?currentSchema=booking
+    username: ${DB_USER:showtime}
+    password: ${DB_PASSWORD:showtime}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        default_schema: booking
+        jdbc:
+          time_zone: UTC
+  flyway:
+    schemas: booking
+    default-schema: booking
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP:localhost:9092}
+    consumer:
+      group-id: booking-service
+      auto-offset-reset: earliest
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${KEYCLOAK_ISSUER:http://localhost:8180/realms/showtime}
+          jwk-set-uri: ${KEYCLOAK_JWKS:http://localhost:8180/realms/showtime/protocol/openid-connect/certs}
+
+showtime:
+  catalog-url: ${CATALOG_URL:http://localhost:8081}
+  inventory-url: ${INVENTORY_URL:http://localhost:8082}
+  payment-url: ${PAYMENT_URL:http://localhost:8084}
+  booking:
+    payment-window: 10m              # how long seats stay held while the user pays
+    cancel-cutoff: 2h                # no cancellations within 2 hours of the show
+    expiry-check-ms: 15000
+  ticket-secret: ${TICKET_SECRET:change-me-in-production-0123456789}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+springdoc:
+  swagger-ui:
+    path: /api/bookings/swagger-ui.html
+  api-docs:
+    path: /api/bookings/v3/api-docs
