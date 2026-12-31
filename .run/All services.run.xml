@@ -1,0 +1,11 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="All services" type="CompoundRunConfigurationType">
+    <toRun name="catalog (8081)" type="Application" />
+    <toRun name="inventory (8082)" type="Application" />
+    <toRun name="booking (8083)" type="Application" />
+    <toRun name="payment (8084)" type="Application" />
+    <toRun name="notification (8085)" type="Application" />
+    <toRun name="gateway (8080)" type="Application" />
+    <method v="2" />
+  </configuration>
+</component>

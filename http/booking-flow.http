@@ -1,0 +1,48 @@
+### ShowTime - full booking flow through the API (IntelliJ HTTP Client or copy into Postman)
+### Pick a show id and two free seat ids first: GET /api/catalog/shows?city=MUM and /api/catalog/screens/1/layout
+
+### 1. Customer token
+POST http://localhost:8180/realms/showtime/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=password&client_id=showtime-web&username=customer1&password=customer1
+
+> {% client.global.set("token", response.body.access_token); %}
+
+### 2. Seat availability (public): held + booked seat ids
+GET http://localhost:8080/api/inventory/shows/1/seats
+
+### 3. Book two seats -> 201, status PENDING_PAYMENT, seats held for 10 minutes
+POST http://localhost:8080/api/bookings
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "showId": 1, "seatIds": [75, 76] }
+
+> {% client.global.set("bookingId", response.body.id); client.global.set("paymentId", response.body.paymentId); %}
+
+### 4. Same seats again -> 409 "G3 was just taken by someone else"
+POST http://localhost:8080/api/bookings
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "showId": 1, "seatIds": [75] }
+
+### 5. Pay with MockPay (use "FAILURE" to test the failure path)
+POST http://localhost:8080/api/payments/{{paymentId}}/mockpay
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "outcome": "SUCCESS" }
+
+### 6. About a second later: CONFIRMED with a ticketCode. Check http://localhost:8025 for the email.
+GET http://localhost:8080/api/bookings/{{bookingId}}
+Authorization: Bearer {{token}}
+
+### 7. My bookings
+GET http://localhost:8080/api/bookings/mine
+Authorization: Bearer {{token}}
+
+### 8. Cancel -> CANCELLED, refund REQUESTED, then REFUNDED a moment later; seats free again
+POST http://localhost:8080/api/bookings/{{bookingId}}/cancel
+Authorization: Bearer {{token}}

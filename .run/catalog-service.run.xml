@@ -1,0 +1,10 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="catalog (8081)" type="Application" factoryName="Application">
+    <option name="MAIN_CLASS_NAME" value="com.showtime.catalog.CatalogServiceApplication" />
+    <module name="catalog-service" />
+    <option name="VM_PARAMETERS" value="-Xmx256m -XX:+UseSerialGC -Duser.timezone=UTC" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>

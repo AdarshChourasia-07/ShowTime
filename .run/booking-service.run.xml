@@ -1,0 +1,10 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="booking (8083)" type="Application" factoryName="Application">
+    <option name="MAIN_CLASS_NAME" value="com.showtime.booking.BookingApplication" />
+    <module name="booking-service" />
+    <option name="VM_PARAMETERS" value="-Xmx256m -XX:+UseSerialGC -Duser.timezone=UTC" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>
