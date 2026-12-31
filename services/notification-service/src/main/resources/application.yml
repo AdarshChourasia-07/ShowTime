@@ -1,0 +1,26 @@
+server:
+  port: 8085
+
+spring:
+  application:
+    name: notification-service
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP:localhost:9092}
+    consumer:
+      group-id: notification-service
+      auto-offset-reset: earliest
+  mail:
+    host: ${MAIL_HOST:localhost}      # Mailpit in local Docker: every email lands at http://localhost:8025
+    port: ${MAIL_PORT:1025}
+
+showtime:
+  outbox:
+    enabled: false                    # no database here: only consume events
+  mail-from: ShowTime <tickets@showtime.local>
+  frontend-url: ${FRONTEND_URL:http://localhost:4200}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
